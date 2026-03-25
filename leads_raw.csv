@@ -1,0 +1,51 @@
+Name,Email,Phone,Company,Source,Status,Lead Score,Date,Notes
+JOHN DOE,john.doe@gmail.com,+1-555-0101,Acme Corp,LinkedIn,Qualified,85,2024-01-15,Interested in enterprise plan
+jane smith,jane.smith@yahoo.com,(555) 012-0102,Beta LLC,Google Ads,new,72,01/15/2024,Needs follow-up
+Bob Johnson,bob.j@hotmail.com,5550103,Gamma Inc,Referral,CONTACTED,91,Jan 16 2024,Hot lead - CEO referral
+ALICE WILLIAMS,,+1-555-0104,Delta Co,Facebook,qualified,68,2024-01-16,Missing email - get from LinkedIn
+charlie brown,charlie@brown.org,555.010.5105,Epsilon Ltd,LinkedIn,New,45,01/17/2024,Low priority
+Diana Prince,diana.prince@wonderco.com,(555) 010-6106,,Google Ads,Contacted,78,Jan 17, 2024,Requested demo
+EDWARD NORTON,edward@norton.io,+15550107,Zeta Corp,Cold Call,qualified,88,2024-01-18,Budget approved
+fiona apple,fiona@apple.music,5550108,Eta Holdings,Referral,QUALIFIED,92,01/18/2024,VP of Operations - decision maker
+George Lucas,george@lucasfilm.com,(555) 010-9109,Theta Films,LinkedIn,contacted,55,Jan 19 2024,Creative industry
+HANNAH MONTANA,hannah.m@disney.com,+1-555-0110,Iota Entertainment,Facebook,new,33,2024-01-19,Not a good fit prob
+ivan drago,ivan@drago.ru,555-011-1111,Kappa Sports,Google Ads,Contacted,61,01/20/2024,Eastern european market
+Julia Roberts,julia@prettywoman.com,(555) 011-2112,Lambda Studios,Referral,qualified,87,Jan 20 2024,High-value client
+KARL MARX,,+15550113,Mu Publishing,Cold Call,NEW,42,2024-01-21,Requested whitepaper
+lisa simpson,lisa@springfield.edu,5550114,Nu Academy,LinkedIn,contacted,76,01/21/2024,Education sector lead
+Mike Tyson,mike@tyson.com,(555) 011-5115,Xi Boxing,Facebook,Qualified,83,Jan 22 2024,Interested in premium
+NANCY DREW,nancy.drew@mystery.com,+1-555-0116,Omicron Investigations,Google Ads,CONTACTED,69,2024-01-22,Detective agency
+oscar wilde,oscar@wilde.lit,555.011.7117,Pi Publishing,Referral,new,51,01/23/2024,Literary market
+Patricia Arquette,patricia@arquette.com,(555) 011-8118,Rho Films,LinkedIn,qualified,94,Jan 23 2024,Highest score - priority
+QUENTIN TARANTINO,quentin@tarantino.com,+15550119,Sigma Films,Cold Call,Contacted,77,2024-01-24,Film industry
+rachel green,rachel@centralperk.com,5550120,Tau Coffee,Google Ads,NEW,38,01/24/2024,Small business
+JOHN DOE,john.doe@gmail.com,+1-555-0101,Acme Corp,LinkedIn,Qualified,85,2024-01-15,DUPLICATE - Interested in enterprise plan
+Sam Wilson,sam@avengers.com,(555) 012-1121,Upsilon Defense,Facebook,qualified,81,Jan 25 2024,Government contractor
+tina fey,tina@snl.com,+1-555-0122,Phi Comedy,Referral,contacted,73,2024-01-25,Entertainment industry
+Uma Thurman,uma@thurman.com,555-012-3123,Chi Films,LinkedIn,Qualified,86,01/26/2024,Film production lead
+VICTOR HUGO,victor@hugo.fr,5550124,Psi Literature,Google Ads,new,47,Jan 26 2024,French market
+wendy williams,,555.012.5125,Omega Media,Cold Call,CONTACTED,59,2024-01-27,No email provided
+Xavier Charles,xavier@xmen.com,(555) 012-6126,Alpha Academy,Facebook,qualified,90,01/27/2024,Education tech
+YARA SHAHIDI,yara@shahidi.com,+15550127,Beta Entertainment,LinkedIn,New,65,Jan 28 2024,Young demographic
+zack snyder,zack@snyder.com,5550128,Gamma Films,Referral,contacted,74,2024-01-28,Film director
+Amy Adams,amy.adams@email.com,(555) 012-9129,Delta Studios,Google Ads,QUALIFIED,89,01/29/2024,Award-winning talent
+BRIAN MAY,brian@queen.music,+1-555-0130,Epsilon Music,Cold Call,new,41,Jan 29 2024,Music industry
+carla bruni,carla@bruni.fr,555-013-1131,Zeta Fashion,LinkedIn,Contacted,67,2024-01-30,Fashion industry - Europe
+David Bowie,,5550132,Eta Music,Facebook,qualified,82,01/30/2024,Legacy account - no email
+EVA GREEN,eva@green.fr,(555) 013-3133,Theta Films,Referral,NEW,53,Jan 31 2024,French cinema
+frank sinatra,frank@sinatra.com,+15550134,Iota Entertainment,Google Ads,contacted,71,2024-01-31,Classic entertainment
+Grace Kelly,grace@kelly.com,555.013.5135,Kappa Fashion,LinkedIn,Qualified,88,02/01/2024,Luxury market
+HENRY FORD,henry@ford.com,(555) 013-6136,Lambda Motors,Cold Call,qualified,93,Feb 1 2024,Automotive industry - big deal
+iris murdoch,iris@murdoch.com,+1-555-0137,Mu Publishing,Facebook,new,44,2024-02-01,Publishing lead
+JACK SPARROW,jack@pirates.com,5550138,Nu Adventures,Referral,CONTACTED,62,02/02/2024,Adventure tourism
+kate winslet,kate@winslet.com,(555) 013-9139,Xi Films,LinkedIn,qualified,86,Feb 2 2024,Film production
+Leonardo DiCaprio,leo@dicaprio.com,+15550140,Omicron Foundation,Google Ads,Contacted,79,2024-02-02,Environmental focus
+MAYA ANGELOU,maya@angelou.com,555-014-1141,Pi Literature,Cold Call,NEW,50,02/03/2024,Literary estate
+neil armstrong,neil@nasa.gov,5550142,Rho Space,LinkedIn,qualified,95,Feb 3 2024,Aerospace - highest priority
+jane smith,jane.smith@yahoo.com,(555) 012-0102,Beta LLC,Google Ads,new,72,01/15/2024,DUPLICATE entry
+Oliver Stone,oliver@stone.com,(555) 014-3143,Sigma Films,Facebook,contacted,70,2024-02-03,Political documentaries
+PAULA ABDUL,paula@abdul.com,+1-555-0144,Tau Entertainment,Referral,Qualified,84,02/04/2024,Entertainment industry
+quinn hughes,quinn@nhl.com,555.014.5145,Upsilon Sports,Google Ads,new,39,Feb 4 2024,Sports market
+Robert Plant,robert@ledzep.com,(555) 014-6146,Phi Music,LinkedIn,CONTACTED,66,2024-02-04,Music industry legend
+SARAH CONNOR,sarah@skynet.com,+15550147,Chi Tech,Cold Call,qualified,91,02/05/2024,AI/Tech sector
+tara reid,tara@reid.com,5550148,Psi Entertainment,Facebook,Contacted,57,Feb 5 2024,Entertainment - low score

@@ -1,0 +1,191 @@
+{
+  "name": "Lead Dashboard - Google Sheets Live",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "leads",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "f62777ef-9768-4a04-b290-50cef60e5087",
+      "name": "Webhook - GET Leads",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -992,
+        -224
+      ],
+      "webhookId": "bdb68a9f-bbd2-478e-8793-1d1e3729ae39"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ 'https://docs.google.com/spreadsheets/d/1CLVlxAdMIcyhAuT0sG1UDhvscuSPlcS63pV-JhzFgjA/edit?usp=sharing' }}",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 831003337,
+          "mode": "list",
+          "cachedResultName": "queries by admin",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1CLVlxAdMIcyhAuT0sG1UDhvscuSPlcS63pV-JhzFgjA/edit#gid=831003337"
+        },
+        "options": {}
+      },
+      "id": "49ce89e0-284d-4829-978f-2a4c3dfa826d",
+      "name": "Google Sheets - Scraped Data",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -768,
+        -320
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "l8DihPEEZpZGiAA1",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ========================================\n// CLEAN & TRANSFORM — Pull data from both Google Sheets\n// ========================================\n\nconst allItems = $input.all();\n\n// Separate scraped vs outreach data based on fields present\nconst scrapedData = [];\nconst outreachData = [];\n\nfor (const item of allItems) {\n  const d = item.json;\n  \n  // Detect which sheet this row came from based on field names\n  if (d.searchStrings || d.locationQuery || d.maxCrawledPlacesPerSearch) {\n    scrapedData.push({\n      id: d['#'] || d.id || scrapedData.length + 1,\n      searchStrings: d.searchStrings || d.SearchStrings || '',\n      locationQuery: d.locationQuery || d.LocationQuery || '',\n      reason: d.Reason || d.reason || '',\n      maxCrawledPlacesPerSearch: parseInt(d.maxCrawledPlacesPerSearch || d.MaxCrawledPlacesPerSearch) || 200,\n      completed: d.Completed || d.completed || '',\n      totalScraped: parseInt(d['Total Scraped'] || d.totalScraped) || 0,\n      totalValidEmails: parseInt(d['Total Valid Emails'] || d.totalValidEmails) || 0,\n      time: d.Time || d.time || ''\n    });\n  }\n  \n  if (d['Email Sent'] !== undefined || d.emailSent !== undefined || d['Subject Line'] !== undefined) {\n    outreachData.push({\n      emailSent: d['Email Sent'] || d.emailSent || 'No',\n      subjectLine: d['Subject Line'] || d.subjectLine || '',\n      emailSentTime: d['Email Sent Time'] || d.emailSentTime || '',\n      uniqueId: d['Unique'] || d.uniqueId || d['Unique#'] || '',\n      businessTitle: d['Business Title'] || d.businessTitle || '',\n      website: d['Webs'] || d.website || d.Website || '',\n      email: d.Email || d.email || '',\n      searchStr: d['SearchStr'] || d.searchStr || d.SearchStrings || '',\n      leadScrapedDate: d['Lead Scraped'] || d.leadScrapedDate || d['Lead Scraped Date'] || ''\n    });\n  }\n}\n\n// ---- SCRAPED DATA KPIs ----\nconst totalLocations = scrapedData.length;\nconst completedLocations = scrapedData.filter(s => s.completed === 'Yes').length;\nconst pendingLocations = totalLocations - completedLocations;\nconst totalScraped = scrapedData.reduce((sum, s) => sum + (s.totalScraped || 0), 0);\nconst totalValidEmails = scrapedData.reduce((sum, s) => sum + (s.totalValidEmails || 0), 0);\nconst emailValidityRate = totalScraped > 0 ? ((totalValidEmails / totalScraped) * 100).toFixed(1) : 0;\n\n// ---- OUTREACH KPIs ----\nconst totalLeads = outreachData.length;\nconst emailsSent = outreachData.filter(o => o.emailSent === 'Yes').length;\nconst emailsPending = outreachData.filter(o => o.emailSent === 'No').length;\nconst emailSentRate = totalLeads > 0 ? ((emailsSent / totalLeads) * 100).toFixed(1) : 0;\nconst leadsWithEmail = outreachData.filter(o => o.email && o.email.trim() !== '').length;\nconst uniqueBusinesses = [...new Set(outreachData.map(o => o.businessTitle))].length;\nconst emailCoverage = totalLeads > 0 ? ((leadsWithEmail / totalLeads) * 100).toFixed(1) : 0;\n\n// ---- CHARTS ----\nconst outreachStatus = { 'Email Sent': emailsSent, 'Pending': emailsPending };\n\nconst leadsByDate = {};\noutreachData.forEach(o => {\n  const d = o.leadScrapedDate || 'Unknown';\n  leadsByDate[d] = (leadsByDate[d] || 0) + 1;\n});\nconst dailyTrend = Object.entries(leadsByDate)\n  .sort((a, b) => a[0].localeCompare(b[0]))\n  .map(([date, count]) => ({ date, count }));\n\nconst emailsByDay = {};\noutreachData.filter(o => o.emailSentTime).forEach(o => {\n  const day = o.emailSentTime.split(' ')[0];\n  if (day) emailsByDay[day] = (emailsByDay[day] || 0) + 1;\n});\nconst emailTrend = Object.entries(emailsByDay)\n  .sort((a, b) => a[0].localeCompare(b[0]))\n  .map(([date, count]) => ({ date, count }));\n\n// ---- LOCATION COORDINATES (for map) ----\nconst locationCoords = {\n  'Scottsdale': [33.4942, -111.9261],\n  'Boca Raton': [26.3683, -80.1289],\n  'Plano': [33.0198, -96.6989],\n  'Naples': [26.1420, -81.7948],\n  'Irvine': [33.6846, -117.8265],\n  'Buckhead (Atlanta)': [33.8384, -84.3632],\n  'Buckhead': [33.8384, -84.3632],\n  'Atlanta': [33.7490, -84.3880],\n  'Franklin': [35.9251, -86.8689],\n  'Chandler': [33.3062, -111.8413],\n  'Raleigh': [35.7796, -78.6382],\n  'St. Petersburg': [27.7676, -82.6403],\n  'Cary': [35.7915, -78.7811],\n  'The Woodlands': [30.1658, -95.4613],\n  'Lake Mary': [28.7589, -81.3178],\n  'Bellevue': [47.6101, -122.2015],\n  'Carmel': [39.9784, -86.1180],\n  'Overland Park': [38.9822, -94.6708],\n  'Draper': [40.5246, -111.8638],\n  'Gilbert': [33.3528, -111.7890],\n  'Alpharetta': [34.0754, -84.2941]\n};\n\nconst locations = scrapedData.map(s => ({\n  name: s.locationQuery,\n  lat: (locationCoords[s.locationQuery] || [0, 0])[0],\n  lng: (locationCoords[s.locationQuery] || [0, 0])[1],\n  scraped: s.totalScraped,\n  emails: s.totalValidEmails,\n  completed: s.completed === 'Yes',\n  reason: s.reason\n})).filter(l => l.lat !== 0);\n\nreturn [{ json: {\n  meta: {\n    timestamp: new Date().toISOString(),\n    totalLocations,\n    completedLocations,\n    pendingLocations,\n    totalLeadsScraped: totalScraped,\n    totalValidEmails,\n    totalOutreachLeads: totalLeads\n  },\n  kpis: {\n    totalLeads,\n    emailsSent,\n    emailsPending,\n    emailSentRate: parseFloat(emailSentRate),\n    uniqueBusinesses,\n    totalScraped,\n    totalValidEmails,\n    emailValidityRate: parseFloat(emailValidityRate),\n    emailCoverage: parseFloat(emailCoverage),\n    completedLocations,\n    pendingLocations,\n    totalLocations\n  },\n  charts: {\n    outreachStatus,\n    dailyTrend,\n    emailTrend\n  },\n  locations,\n  scrapedData,\n  outreachData\n}}];"
+      },
+      "id": "de01572f-b199-4221-9958-18d1477908ba",
+      "name": "Clean & Transform",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -544,
+        -432
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($input.first().json) }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      },
+      "id": "9d28ae4d-91ab-43c2-b1cd-df54ef02b5a7",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        -96,
+        -224
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1CLVlxAdMIcyhAuT0sG1UDhvscuSPlcS63pV-JhzFgjA/edit?usp=sharing",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 285593609,
+          "mode": "list",
+          "cachedResultName": "Outreach",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1CLVlxAdMIcyhAuT0sG1UDhvscuSPlcS63pV-JhzFgjA/edit#gid=285593609"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -768,
+        -128
+      ],
+      "id": "3cc99bcd-8b47-404b-bed0-d4096b7a73c8",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleApi": {
+          "id": "l8DihPEEZpZGiAA1",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook - GET Leads": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Google Sheets - Scraped Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets - Scraped Data": {
+      "main": [
+        [
+          {
+            "node": "Clean & Transform",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Clean & Transform",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean & Transform": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b5c0d918-9061-4c2a-b47b-25440b4da1cd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a137b30177ea3d3dce12707f623aef606cc88566f7a1f1278f29b841f4f55239"
+  },
+  "id": "jHRmWdzn5A9VG2CM",
+  "tags": []
+}
